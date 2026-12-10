@@ -1,0 +1,38 @@
+.pnpm-store/
+
+# dsh-env runtime
+env/.env
+env/nginx/logs/
+
+# 子项目为独立 git 仓，本仓不跟踪
+/dsh-api-workbench/
+/dsh-code-search/
+/dsh-database/
+/dsh-remote-exec/
+/dsh-tool-search/
+/dsh-visualization/
+/dsh-workset/
+/dsh-plugin-template/
+
+# 草稿 / 归档 / 构建产物
+/_dragfix_copy/
+/_dsh-src/
+/_review-packages/
+/archive/
+/backups/
+/artifacts/
+/dist/
+/env/
+/.tmp_analyze/
+/node_modules/
+*.tgz
+
+# 本机工具缓存 / 第三方源码快照
+/.cursor/
+/.trae/
+/.workbuddy/
+/.diagrams/
+/.screenshots/
+/archify/
+/_review-packages/
+/.pnpm-store/

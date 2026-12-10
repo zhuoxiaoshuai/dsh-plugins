@@ -1,0 +1,129 @@
+{
+  "version": 2,
+  "note": "主项目清单：根目录只放清单、门禁与同步脚本；每个子项目保持独立 git 仓，可单独安装。",
+  "subprojects": [
+    {
+      "id": "remote-exec",
+      "title": "远程服务工作台",
+      "name": "dsh-remote-exec",
+      "dir": "dsh-remote-exec",
+      "pm": "pnpm",
+      "pack": "pack:tgz",
+      "entryGlob": "dsh-remote-exec-*.tgz",
+      "repo": {
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-remote-exec.git",
+        "ref": "main",
+        "sync": true
+      }
+    },
+    {
+      "id": "database",
+      "title": "数据库工作台",
+      "name": "dsh-database",
+      "dir": "dsh-database",
+      "pm": "npm",
+      "pack": "pack:tgz",
+      "entryGlob": "dsh-database-*.tgz",
+      "repo": {
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-database.git",
+        "ref": "main",
+        "sync": true
+      }
+    },
+    {
+      "id": "visualization",
+      "title": "图表会话",
+      "name": "dsh-visualization",
+      "dir": "dsh-visualization",
+      "pm": "npm",
+      "pack": "pack:tgz",
+      "entryGlob": "dsh-visualization-*.tgz",
+      "repo": {
+        "remote": null,
+        "ref": null,
+        "sync": false,
+        "note": "本地 0 提交且 detached HEAD，暂不纳入同步；建仓并提交后再打开"
+      }
+    },
+    {
+      "id": "api-workbench",
+      "title": "API工作台",
+      "name": "dsh-api-workbench",
+      "dir": "dsh-api-workbench",
+      "pm": "npm",
+      "pack": "pack:tgz",
+      "entryGlob": "dsh-api-workbench-*.tgz",
+      "repo": {
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-api-workbench.git",
+        "ref": "master",
+        "sync": true
+      }
+    },
+    {
+      "id": "tool-search",
+      "title": "工具搜索",
+      "name": "dsh-tool-search",
+      "dir": "dsh-tool-search",
+      "pm": "npm",
+      "pack": "pack:tgz",
+      "entryGlob": "dsh-tool-search-*.tgz",
+      "repo": {
+        "remote": "https://github.com/Letter2025/dsh-tool-search.git",
+        "ref": "main",
+        "sync": true
+      }
+    },
+    {
+      "id": "code-search",
+      "title": "代码搜索",
+      "name": "dsh-code-search",
+      "dir": "dsh-code-search",
+      "pm": "npm",
+      "pack": "pack:tgz",
+      "entryGlob": "dsh-code-search-*.tgz",
+      "repo": {
+        "remote": null,
+        "ref": null,
+        "sync": false,
+        "note": "尚无远端，推上 GitHub 后补 remote 并打开 sync"
+      }
+    },
+    {
+      "id": "workset",
+      "title": "工作集",
+      "name": "dsh-workset",
+      "dir": "dsh-workset",
+      "pm": "npm",
+      "pack": "prepack",
+      "entryGlob": "dsh-workset-*.tgz",
+      "repo": {
+        "remote": null,
+        "ref": null,
+        "sync": false,
+        "note": "尚无远端，推上 GitHub 后补 remote 并打开 sync"
+      }
+    }
+  ],
+  "tooling": [
+    {
+      "id": "plugin-template",
+      "title": "插件模板与 dsh-plugin-kit",
+      "dir": "dsh-plugin-template",
+      "repo": {
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-plugin-template.git",
+        "ref": "main",
+        "sync": true
+      }
+    }
+  ],
+  "excluded": [
+    "dsh-ai-hub",
+    "plugin-installer",
+    "dsh-api-workbench-film-p2-dark",
+    "dsh-database-score85",
+    "dsh-workset-design-verify",
+    "_dsh-src",
+    "archive",
+    "backups"
+  ]
+}
