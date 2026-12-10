@@ -13,7 +13,7 @@ node scripts/sync-plugins.mjs
 - 目录缺失 → 按 `projects.json` 里的 `repo.remote` + `repo.ref` 执行 `git clone --single-branch`。
 - 目录已存在 → `git fetch` 并报告「领先 / 落后 / 最新」，不动工作区。
 - `--pull`：干净且落后时才 fast-forward。
-- `--check`：只报告，不写磁盘。
+- `--check`：只报告，不 clone、不 merge（已有仓库仍会 `git fetch` 更新远端引用）。
 - `--only api-workbench,workset`：只处理指定项。
 
 未配置远端的项会显示 `[SKIP]` 并给出原因，不会中断其它项。

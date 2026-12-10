@@ -11,6 +11,7 @@
  * 退出码：0 = 无 FAIL；1 = 有 FAIL。
  * 不写任何文件，只读。
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -72,15 +73,32 @@ function latestTgz(dirAbs, glob) {
   return best
 }
 
-function checkRoot() {
+function checkRoot(DIRS) {
   for (const [name, why] of FORBIDDEN_AT_ROOT) {
     if (existsSync(join(ROOT, name))) fail('root', 'workspace', `${name} 存在：${why}`)
   }
   if (existsSync(join(ROOT, '.gitmodules'))) {
     fail('root', 'git', '.gitmodules 存在，子项目已被当作 submodule 接管')
   }
+
+  // 根仓只跟踪清单/脚本/文档，子项目目录必须被忽略，否则会以 gitlink 形式入库
   if (existsSync(join(ROOT, '.git'))) {
-    warn('root', 'git', '根目录仍是 git 仓：一旦提交，8 个嵌套仓会变成 gitlink')
+    pass('root', 'git', '根仓存在（只放清单、门禁、同步）')
+    const ignore = existsSync(join(ROOT, '.gitignore')) ? readFileSync(join(ROOT, '.gitignore'), 'utf8') : ''
+    const missing = DIRS.filter((d) => !new RegExp(`^/${d}/?$`, 'm').test(ignore))
+    if (missing.length) fail('root', 'git', `.gitignore 未忽略子项目目录：${missing.join(', ')}`)
+    else pass('root', 'git', `已忽略 ${DIRS.length} 个子项目目录`)
+    try {
+      const links = execFileSync('git', ['ls-files', '-s'], { cwd: ROOT, encoding: 'utf8' })
+        .split('\n')
+        .filter((l) => l.startsWith('160000'))
+      if (links.length) fail('root', 'git', `根仓已跟踪 gitlink：${links.length} 个`)
+      else pass('root', 'git', '根仓无 gitlink / submodule')
+    } catch {
+      warn('root', 'git', '无法读取根仓索引')
+    }
+  } else {
+    warn('root', 'git', '根目录还不是 git 仓，clone 后无法还原清单与脚本')
   }
 }
 
@@ -203,7 +221,7 @@ function main() {
     process.exit(0)
   }
 
-  checkRoot()
+  checkRoot(subs.map((p) => p.dir))
   for (const p of subs) checkProject(p)
 
   const summary = {
@@ -227,3 +245,4 @@ function main() {
 }
 
 main()
+
