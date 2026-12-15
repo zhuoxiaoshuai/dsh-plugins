@@ -6,7 +6,7 @@
  *   node scripts/verify-projects.mjs              # 全量校验
  *   node scripts/verify-projects.mjs --list       # 列出各子项目最新安装包
  *   node scripts/verify-projects.mjs --json       # 机器可读
- *   node scripts/verify-projects.mjs --require-tgz # 缺包也算失败（发版/安装前用）
+ *   node scripts/verify-projects.mjs --require-tgz # 缺包或版本不一致均失败（发版/安装前用）
  *
  * 退出码：0 = 无 FAIL；1 = 有 FAIL。
  * 不写任何文件，只读。
@@ -184,7 +184,10 @@ function checkProject(p) {
     : null
   const sizeMb = (tgz.size / 1048576).toFixed(2)
   if (version === pkg.version) pass(id, 'artifact', `${tgz.file}（${sizeMb} MB，与源码同版本）`)
-  else warn(id, 'artifact', `${tgz.file}（${sizeMb} MB）版本 ${version} 落后于源码 ${pkg.version}，安装前需重新打包`)
+  else {
+    const reportMismatch = REQUIRE_TGZ ? fail : warn
+    reportMismatch(id, 'artifact', `${tgz.file}（${sizeMb} MB）版本 ${version} 与源码 ${pkg.version} 不一致，安装前需重新打包`)
+  }
 }
 
 function main() {

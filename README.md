@@ -5,7 +5,7 @@ DSH 的 7 个插件各自独立成仓，本仓只做三件事：**清单**、**�
 ## 一条命令拉齐
 
 ```powershell
-git clone https://github.com/<你的账号>/dsh-plugins.git
+git clone https://github.com/zhuoxiaoshuai/dsh-plugins.git
 cd dsh-plugins
 node scripts/sync-plugins.mjs
 ```

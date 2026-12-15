@@ -19,11 +19,11 @@
     {
       "id": "database",
       "title": "数据库工作台",
-      "name": "dsh-database",
+      "name": "dsh-db-suite",
       "dir": "dsh-database",
       "pm": "npm",
       "pack": "pack:tgz",
-      "entryGlob": "dsh-database-*.tgz",
+      "entryGlob": "dsh-db-suite-*.tgz",
       "repo": {
         "remote": "https://github.com/zhuoxiaoshuai/dsh-database.git",
         "ref": "main",
@@ -121,7 +121,6 @@
     "plugin-installer",
     "dsh-api-workbench-film-p2-dark",
     "dsh-database-score85",
-    "dsh-workset-design-verify",
     "_dsh-src",
     "archive",
     "backups"
