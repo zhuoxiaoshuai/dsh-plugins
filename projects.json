@@ -39,10 +39,9 @@
       "pack": "pack:tgz",
       "entryGlob": "dsh-visualization-*.tgz",
       "repo": {
-        "remote": null,
-        "ref": null,
-        "sync": false,
-        "note": "本地 0 提交且 detached HEAD，暂不纳入同步；建仓并提交后再打开"
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-visualization.git",
+        "ref": "master",
+        "sync": true
       }
     },
     {
@@ -82,10 +81,9 @@
       "pack": "pack:tgz",
       "entryGlob": "dsh-code-search-*.tgz",
       "repo": {
-        "remote": null,
-        "ref": null,
-        "sync": false,
-        "note": "尚无远端，推上 GitHub 后补 remote 并打开 sync"
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-code-search.git",
+        "ref": "master",
+        "sync": true
       }
     },
     {
@@ -97,10 +95,9 @@
       "pack": "prepack",
       "entryGlob": "dsh-workset-*.tgz",
       "repo": {
-        "remote": null,
-        "ref": null,
-        "sync": false,
-        "note": "尚无远端，推上 GitHub 后补 remote 并打开 sync"
+        "remote": "https://github.com/zhuoxiaoshuai/dsh-workset.git",
+        "ref": "main",
+        "sync": true
       }
     }
   ],
