@@ -4,10 +4,7 @@
 env/.env
 env/nginx/logs/
 
-# 子项目为独立 git 仓；已挂载为 submodule 的不忽略，其余（私有 / 外部 / 工具仓）仍不跟踪
-/dsh-api-workbench/
-/dsh-tool-search/
-/dsh-plugin-template/
+# 子项目均为独立 git 仓，已全部作为 submodule 挂载，不再忽略
 
 # 草稿 / 归档 / 构建产物
 /_dragfix_copy/

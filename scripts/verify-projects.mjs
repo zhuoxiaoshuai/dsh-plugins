@@ -265,7 +265,7 @@ function main() {
     process.exit(0)
   }
 
-  checkRoot(subs.map((p) => p.dir))
+  checkRoot([...subs.map((p) => p.dir), ...(manifest.tooling ?? []).map((t) => t.dir)])
   for (const p of subs) checkProject(p)
 
   const summary = {

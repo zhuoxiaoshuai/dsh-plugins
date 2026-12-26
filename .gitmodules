@@ -13,3 +13,12 @@
 [submodule "dsh-code-search"]
 	path = dsh-code-search
 	url = https://github.com/zhuoxiaoshuai/dsh-code-search.git
+[submodule "dsh-api-workbench"]
+	path = dsh-api-workbench
+	url = https://github.com/zhuoxiaoshuai/dsh-api-workbench.git
+[submodule "dsh-tool-search"]
+	path = dsh-tool-search
+	url = https://github.com/Letter2025/dsh-tool-search.git
+[submodule "dsh-plugin-template"]
+	path = dsh-plugin-template
+	url = https://github.com/zhuoxiaoshuai/dsh-plugin-template.git
