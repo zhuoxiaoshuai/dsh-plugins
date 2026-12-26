@@ -73,30 +73,71 @@ function latestTgz(dirAbs, glob) {
   return best
 }
 
+/** 读取 .gitmodules 中登记的子仓路径 → submodule 名；未登记/无文件返回空 Map。 */
+function readSubmodulePaths() {
+  const map = new Map()
+  if (!existsSync(join(ROOT, '.gitmodules'))) return map
+  try {
+    const out = execFileSync('git', ['config', '-f', '.gitmodules', '--get-regexp', '^submodule\\..*\\.path$'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
+    for (const line of out.split(/\r?\n/).filter(Boolean)) {
+      const sp = line.trim().indexOf(' ')
+      if (sp < 0) continue
+      const key = line.trim().slice(0, sp)
+      const path = line.trim().slice(sp + 1)
+      map.set(path, key.slice('submodule.'.length, -'.path'.length))
+    }
+  } catch {
+    // 无登记项或 git 不可用时按空表处理，交由下方检查报错
+  }
+  return map
+}
+
 function checkRoot(DIRS) {
   for (const [name, why] of FORBIDDEN_AT_ROOT) {
     if (existsSync(join(ROOT, name))) fail('root', 'workspace', `${name} 存在：${why}`)
   }
-  if (existsSync(join(ROOT, '.gitmodules'))) {
-    fail('root', 'git', '.gitmodules 存在，子项目已被当作 submodule 接管')
-  }
 
-  // 根仓只跟踪清单/脚本/文档，子项目目录必须被忽略，否则会以 gitlink 形式入库
+  const submodules = readSubmodulePaths()
+
+  // 根仓只跟踪清单/脚本/文档 + 子仓指针：子仓须在 .gitmodules 登记并入库 gitlink，其余子项目目录必须被忽略
   if (existsSync(join(ROOT, '.git'))) {
-    pass('root', 'git', '根仓存在（只放清单、门禁、同步）')
+    pass('root', 'git', '根仓存在（清单、门禁、同步与子仓指针）')
     const ignore = existsSync(join(ROOT, '.gitignore')) ? readFileSync(join(ROOT, '.gitignore'), 'utf8') : ''
-    const missing = DIRS.filter((d) => !new RegExp(`^/${d}/?$`, 'm').test(ignore))
-    if (missing.length) fail('root', 'git', `.gitignore 未忽略子项目目录：${missing.join(', ')}`)
-    else pass('root', 'git', `已忽略 ${DIRS.length} 个子项目目录`)
+    const isIgnored = (d) => new RegExp(`^/${d}/?$`, 'm').test(ignore)
+
+    let gitlinks = new Set()
     try {
-      const links = execFileSync('git', ['ls-files', '-s'], { cwd: ROOT, encoding: 'utf8' })
+      gitlinks = new Set(execFileSync('git', ['ls-files', '-s'], { cwd: ROOT, encoding: 'utf8' })
         .split('\n')
         .filter((l) => l.startsWith('160000'))
-      if (links.length) fail('root', 'git', `根仓已跟踪 gitlink：${links.length} 个`)
-      else pass('root', 'git', '根仓无 gitlink / submodule')
+        .map((l) => l.split('\t')[1]))
     } catch {
       warn('root', 'git', '无法读取根仓索引')
     }
+
+    const subDirs = DIRS.filter((d) => submodules.has(d))
+    const plainDirs = DIRS.filter((d) => !submodules.has(d))
+
+    for (const d of subDirs) {
+      if (!gitlinks.has(d)) fail('root', 'git', `${d} 已在 .gitmodules 登记但未入库为 gitlink`)
+      if (isIgnored(d)) fail('root', 'git', `${d} 已是子仓但仍在 .gitignore 中被忽略`)
+    }
+    for (const d of plainDirs) {
+      if (!isIgnored(d)) fail('root', 'git', `.gitignore 未忽略非子仓子项目目录：${d}`)
+      if (gitlinks.has(d)) fail('root', 'git', `${d} 未在 .gitmodules 登记却已入库为 gitlink`)
+    }
+    for (const p of gitlinks) {
+      if (!submodules.has(p)) fail('root', 'git', `存在未在 .gitmodules 登记的 gitlink：${p}`)
+    }
+    for (const p of submodules.keys()) {
+      if (!DIRS.includes(p)) warn('root', 'git', `.gitmodules 含清单外子仓：${p}`)
+    }
+
+    if (subDirs.length) pass('root', 'git', `子仓 submodule ${subDirs.length} 个：${subDirs.join(', ')}`)
+    if (plainDirs.length) pass('root', 'git', `非子仓子项目目录已忽略 ${plainDirs.length} 个：${plainDirs.join(', ')}`)
   } else {
     warn('root', 'git', '根目录还不是 git 仓，clone 后无法还原清单与脚本')
   }

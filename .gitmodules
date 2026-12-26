@@ -1,0 +1,15 @@
+[submodule "dsh-database"]
+	path = dsh-database
+	url = https://github.com/zhuoxiaoshuai/dsh-database.git
+[submodule "dsh-remote-exec"]
+	path = dsh-remote-exec
+	url = https://github.com/zhuoxiaoshuai/dsh-remote-exec.git
+[submodule "dsh-visualization"]
+	path = dsh-visualization
+	url = https://github.com/zhuoxiaoshuai/dsh-visualization.git
+[submodule "dsh-workset"]
+	path = dsh-workset
+	url = https://github.com/zhuoxiaoshuai/dsh-workset.git
+[submodule "dsh-code-search"]
+	path = dsh-code-search
+	url = https://github.com/zhuoxiaoshuai/dsh-code-search.git

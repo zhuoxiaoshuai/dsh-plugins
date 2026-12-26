@@ -28,8 +28,25 @@ const ONLY = onlyRaw ? new Set(onlyRaw.split(',').map((s) => s.trim()).filter(Bo
 const git = (args, cwd) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
+/** .gitmodules 中登记的子仓路径集合；没有登记时为空集。 */
+function readSubmodulePaths() {
+  const paths = new Set()
+  if (!existsSync(join(ROOT, '.gitmodules'))) return paths
+  try {
+    const out = git(['config', '-f', '.gitmodules', '--get-regexp', '^submodule\\..*\\.path$'], ROOT)
+    for (const line of out.split(/\r?\n/).filter(Boolean)) {
+      const sp = line.trim().indexOf(' ')
+      if (sp >= 0) paths.add(line.trim().slice(sp + 1).trim())
+    }
+  } catch {
+    // 没有子仓登记时按空集处理
+  }
+  return paths
+}
+
 const targets = []
 const manifest = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8').replace(/^\uFEFF/, ''))
+const submodules = readSubmodulePaths()
 for (const p of manifest.subprojects ?? []) targets.push({ ...p, role: 'plugin' })
 for (const t of manifest.tooling ?? []) targets.push({ ...t, role: 'tooling' })
 
@@ -46,17 +63,22 @@ for (const t of targets) {
     results.push({ id, state: 'skip', detail: repo.note ?? '未配置远端' })
     continue
   }
-  if (!existsSync(dir)) {
+  if (!existsSync(dir) || (submodules.has(t.dir) && !existsSync(join(dir, '.git')))) {
     if (CHECK) {
-      results.push({ id, state: 'would-clone', detail: `${repo.remote}#${repo.ref}` })
+      results.push({ id, state: 'would-clone', detail: `${repo.remote}#${repo.ref}${submodules.has(t.dir) ? '（submodule）' : ''}` })
       continue
     }
     try {
-      git(['clone', '--branch', repo.ref, '--single-branch', repo.remote, t.dir], ROOT)
-      results.push({ id, state: 'cloned', detail: `${repo.ref}` })
+      if (submodules.has(t.dir)) {
+        git(['submodule', 'update', '--init', '--', t.dir], ROOT)
+        results.push({ id, state: 'cloned', detail: `${repo.ref}（submodule）` })
+      } else {
+        git(['clone', '--branch', repo.ref, '--single-branch', repo.remote, t.dir], ROOT)
+        results.push({ id, state: 'cloned', detail: `${repo.ref}` })
+      }
     } catch (e) {
       failures++
-      results.push({ id, state: 'fail', detail: `clone 失败：${String(e.stderr ?? e.message).trim().split('\n')[0]}` })
+      results.push({ id, state: 'fail', detail: `${submodules.has(t.dir) ? 'submodule update' : 'clone'} 失败：${String(e.stderr ?? e.message).trim().split('\n')[0]}` })
     }
     continue
   }

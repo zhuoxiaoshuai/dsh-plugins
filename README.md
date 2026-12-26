@@ -1,16 +1,17 @@
 # dsh-plugins（DSH 插件汇总仓）
 
-DSH 的 7 个插件各自独立成仓，本仓只做三件事：**清单**、**门禁**、**同步**。插件源码不在本仓里，所以本仓体积小、克隆快。
+DSH 的插件各自独立成仓（当前清单 7 个），本仓负责**清单**、**门禁**、**同步**。其中 5 个公开插件仓以 **git submodule 子仓**挂在父仓，GitHub 页面可直接点开；其余仓库仍由同步脚本按清单补齐。插件源码不在本仓里，所以本仓体积小、克隆快。
 
 ## 一条命令拉齐
 
 ```powershell
-git clone https://github.com/zhuoxiaoshuai/dsh-plugins.git
+git clone --recurse-submodules https://github.com/zhuoxiaoshuai/dsh-plugins.git
 cd dsh-plugins
 node scripts/sync-plugins.mjs
 ```
 
-- 目录缺失 → 按 `projects.json` 里的 `repo.remote` + `repo.ref` 执行 `git clone --single-branch`。
+- 子仓（submodule）目录缺失或为空 → `git submodule update --init -- <目录>`，还原到父仓锁定的提交。
+- 其它目录缺失 → 按 `projects.json` 里的 `repo.remote` + `repo.ref` 执行 `git clone --single-branch`。
 - 目录已存在 → `git fetch` 并报告「领先 / 落后 / 最新」，不动工作区。
 - `--pull`：干净且落后时才 fast-forward。
 - `--check`：只报告，不 clone、不 merge（已有仓库仍会 `git fetch` 更新远端引用）。
@@ -23,10 +24,20 @@ node scripts/sync-plugins.mjs
 ```
 projects.json              子项目清单（名称、包管理器、出包脚本、repo、同步开关）
 scripts/verify-projects.mjs 门禁：目录/包名/依赖/锁/出包/授权/根目录护栏
-scripts/sync-plugins.mjs    同步：clone 缺失、fetch 现状
+scripts/sync-plugins.mjs    同步：子仓还原、clone 缺失、fetch 现状
 docs/                      跨插件方案与记录
-dsh-*                      各插件仓，独立 git、独立锁、独立 node_modules（本仓不跟踪）
+dsh-*                      各插件仓：已挂载的 5 个为 submodule（独立 git、独立锁、独立 node_modules）；其余仍被忽略
 ```
+
+## 已挂载子仓
+
+| 子仓 | 定位 |
+| --- | --- |
+| [dsh-database](https://github.com/zhuoxiaoshuai/dsh-database) | 数据库工作台：10 类数据源 |
+| [dsh-remote-exec](https://github.com/zhuoxiaoshuai/dsh-remote-exec) | 远程终端：SSH / Docker / 云容器 |
+| [dsh-visualization](https://github.com/zhuoxiaoshuai/dsh-visualization) | 可视化：SVG/HTML 预览与 draw.io |
+| [dsh-workset](https://github.com/zhuoxiaoshuai/dsh-workset) | 工作集：方案确认与执行记录 |
+| [dsh-code-search](https://github.com/zhuoxiaoshuai/dsh-code-search) | 代码搜索：Zoekt 检索 |
 
 ## 门禁
 
@@ -36,7 +47,7 @@ node scripts/verify-projects.mjs --list     # 各子项目最新安装包
 node scripts/verify-projects.mjs --require-tgz  # 发版/安装前，缺包算失败
 ```
 
-门禁同时守住根目录：出现 `package.json`、`pnpm-workspace.yaml`、`node_modules`、`lerna.json`、`rush.json`、`.gitmodules` 任一即失败。**本仓不是 workspace**：插件各自带锁与依赖树，混进 workspace 会破坏 peer 契约与 tgz 打包。
+门禁同时守住根目录：出现 `package.json`、`pnpm-workspace.yaml`、`node_modules`、`lerna.json`、`rush.json` 任一即失败；子仓须在 `.gitmodules` 登记并入库为 gitlink，未挂载为子仓的子项目目录仍须被 `.gitignore` 忽略。**本仓不是 workspace**：插件各自带锁与依赖树，混进 workspace 会破坏 peer 契约与 tgz 打包。
 
 ## 授权
 
